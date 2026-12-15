@@ -227,28 +227,109 @@
         </section>
 
         <!-- ==================== TAB 4: ROADMAP FITUR LANJUTAN ==================== -->
-        <section id="tab-lanjutan" class="tab-section hidden space-y-4">
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
-            <h2 class="font-bold text-base text-slate-900">Modul Lanjutan (Tahap Berikutnya)</h2>
-            <p class="text-xs text-slate-500">Siap kita bangun bertahap setelah fitur inti jalan lancar:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <p class="font-bold text-slate-800">1. Detail Kartu, Kantong, Bunga & Admin</p>
-                <p class="text-slate-500 mt-1">Sudah terpasang di klik kartu Akun & Dompet!</p>
+       <section id="tab-lanjutan" class="tab-section hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Piutang & Split Bill Belum Kembali</p>
+              <p id="stat-receivable-open" class="text-lg font-bold text-emerald-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Hutang Belum Lunas</p>
+              <p id="stat-debt-open" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Porsi Pengeluaran Bersih (Split Bill)</p>
+              <p id="stat-split-share" class="text-lg font-bold text-indigo-600 mt-1">Rp 0</p>
+            </div>
+          </div>
+
+          <form id="debt-form" onsubmit="submitDebtOrSplit(event)" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+            <h2 class="font-bold text-base text-slate-900">Catat Hutang, Piutang atau Split Bill</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Catatan</label>
+                <select id="debt-kind" onchange="toggleSplitBillFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="receivable">Piutang (Orang Berhutang ke Kita)</option>
+                  <option value="debt">Hutang (Kita Berhutang ke Orang)</option>
+                  <option value="split_bill">Split Bill (Patungan Bayar)</option>
+                </select>
               </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <p class="font-bold text-slate-800">2. Buku Hutang Piutang & Split Bills</p>
-                <p class="text-slate-500 mt-1">Patungan bayar dan piutang yang tertaut otomatis ke pengeluaran bersih.</p>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pihak / Teman</label>
+                <input type="text" id="debt-counterparty" required placeholder="Contoh: Budi / Nur"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <p class="font-bold text-slate-800">3. Tagihan, KPR, & Cicilan</p>
-                <p class="text-slate-500 mt-1">Pantau sisa pokok & jatuh tempo yang berkurang otomatis saat dibayar.</p>
-              </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                <p class="font-bold text-slate-800">4. Budget Bulanan, Aset, Wishlist & Net Worth</p>
-                <p class="text-slate-500 mt-1">Grafik arus kas, tingkat tabungan, proyeksi investasi, dan kekayaan bersih.</p>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul / Keperluan</label>
+                <input type="text" id="debt-title" required placeholder="Contoh: Makan siang / Pinjaman"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
               </div>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label id="debt-total-label" class="block text-xs font-semibold text-slate-600 mb-1">Nominal Utama (Rp)</label>
+                <input type="number" id="debt-total-amount" required min="1" step="any" oninput="recalcSplitShare()" placeholder="0"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label id="debt-owed-label" class="block text-xs font-semibold text-slate-600 mb-1">Nominal Piutang (Rp)</label>
+                <input type="number" id="debt-owed-amount" required min="1" step="any" placeholder="0"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jatuh Tempo (Opsional)</label>
+                <input type="date" id="debt-due-date" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <div id="split-bill-extra" class="hidden p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="font-semibold text-indigo-900 block mb-1">Jumlah Orang Patungan</label>
+                <input type="number" id="split-participants" min="2" value="2" oninput="recalcSplitShare()"
+                  class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold text-indigo-900 block mb-1">Porsi Bagian Kita (Orang)</label>
+                <input type="number" id="split-my-count" min="0" value="1" oninput="recalcSplitShare()"
+                  class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white" />
+              </div>
+              <div class="flex flex-col justify-center">
+                <span class="text-indigo-700 font-medium">Bagian Kita (Pengeluaran Bersih):</span>
+                <span id="split-my-share-preview" class="text-sm font-bold text-indigo-950 mt-0.5">Rp 0</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tautkan Akun (Untuk Update Saldo Saat Bayar)</label>
+                <select id="debt-account-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tambahan</label>
+                <input type="text" id="debt-notes" placeholder="Opsional..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+
+            <button type="submit" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">
+              Simpan Catatan
+            </button>
+          </form>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base text-slate-900">Daftar Hutang, Piutang & Split Bill</h3>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="setDebtFilter('all')" id="debt-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Semua</button>
+                <button onclick="setDebtFilter('receivable')" id="debt-filter-receivable" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Piutang</button>
+                <button onclick="setDebtFilter('debt')" id="debt-filter-debt" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Hutang</button>
+                <button onclick="setDebtFilter('split_bill')" id="debt-filter-split_bill" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Split Bill</button>
+              </div>
+            </div>
+
+            <div id="debts-list" class="space-y-3"></div>
           </div>
         </section>
 
@@ -1135,5 +1216,40 @@
       });
     }
   </script>
+  <!-- ==================== MODAL BAYAR / PELUNASAN HUTANG & PIUTANG ==================== -->
+  <div id="debt-payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Catat Pembayaran / Pelunasan</h3>
+        <button onclick="closeDebtPaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p id="pay-debt-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70"></p>
+
+      <form onsubmit="submitDebtPayment(event)" class="space-y-3.5">
+        <input type="hidden" id="pay-debt-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Bayar (Rp)</label>
+          <input type="number" id="pay-debt-amount" required min="1" step="any"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Bayar</label>
+          <input type="date" id="pay-debt-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Kas / Bank (Opsional)</label>
+          <select id="pay-debt-account-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+          <input type="text" id="pay-debt-notes" placeholder="Misal: Cicilan ke-1 / Lunas transfer"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">
+          Simpan Pembayaran
+        </button>
+      </form>
+    </div>
+  </div>
 </body>
 </html>
