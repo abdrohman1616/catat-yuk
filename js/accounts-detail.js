@@ -56,6 +56,9 @@ function renderAccountDetailContent(acc) {
     imgWrap.classList.add('hidden');
   }
 
+const urlInput = document.getElementById('detail-card-image-url-input');
+  if (urlInput) urlInput.value = acc.card_image_url || '';
+  
   // Isi form bunga & pajak
   document.getElementById('detail-interest-rate').value = acc.interest_rate || 0;
   document.getElementById('detail-interest-base').value = acc.interest_calc_base || 'monthly_avg';
@@ -123,8 +126,11 @@ async function saveCardAndInterestSettings(e) {
   e.preventDefault();
   if (!activeDetailAccountId) return;
 
-  let cardImageUrl = accounts.find(a => a.id === activeDetailAccountId)?.card_image_url || null;
+  const existingAcc = accounts.find(a => a.id === activeDetailAccountId);
+  const urlInput = document.getElementById('detail-card-image-url-input');
   const fileInput = document.getElementById('detail-card-image-file');
+
+  let cardImageUrl = urlInput ? (urlInput.value.trim() || null) : (existingAcc?.card_image_url || null);
 
   if (fileInput && fileInput.files && fileInput.files[0]) {
     const file = fileInput.files[0];
@@ -134,6 +140,7 @@ async function saveCardAndInterestSettings(e) {
     const { error: upErr } = await sb.storage.from('card-images').upload(filePath, file, { upsert: true });
     if (upErr) {
       alert('Upload gambar kartu gagal: ' + upErr.message);
+      return;
     } else {
       const { data: pubData } = sb.storage.from('card-images').getPublicUrl(filePath);
       cardImageUrl = pubData?.publicUrl || cardImageUrl;
