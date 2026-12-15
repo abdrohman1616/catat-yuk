@@ -1140,12 +1140,13 @@
       updateTxCategoryOptions();
     }
 
-    function updateTxCategoryOptions() {
+    function updateTxCategoryOptions(selectedSubId = '') {
       const type = document.getElementById('tx-type').value;
-      const filteredCats = categories.filter(c => c.type === type);
+      const filteredCats = categories.filter(c => c.type === type && !c.parent_id);
       document.getElementById('tx-category').innerHTML =
         '<option value="">-- Tanpa Kategori --</option>' +
-        filteredCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        filteredCats.map(c => `<option value="${c.id}">${c.icon ? c.icon + ' ' : ''}${c.name}</option>`).join('');
+      updateTxSubcategoryOptions(selectedSubId);
     }
 
     function renderDashboard() {
@@ -1542,31 +1543,265 @@
       await loadSpaceData();
     }
 
+    const CATEGORY_ICONS = {
+      expense: ['🍔', '🍜', '☕', '🛒', '🚗', '⛽', '🏠', '💡', '📱', '💊', '🏥', '🎓', '👗', '🎬', '🎮', '✈️', '🎁', '🐾', '🧾', '📌'],
+      income: ['💰', '💵', '💳', '🏦', '📈', '🎁', '🏆', '💼', '🪙', '🌱', '💎', '🧾', '✨', '📌']
+    };
+
+    const CATEGORY_COLORS = [
+      { hex: '#e11d48', bg: '#fff1f2', border: '#fecdd3', name: 'Merah Mawar' },
+      { hex: '#ea580c', bg: '#fff7ed', border: '#fed7aa', name: 'Oranye' },
+      { hex: '#d97706', bg: '#fffbeb', border: '#fde68a', name: 'Kuning Amber' },
+      { hex: '#059669', bg: '#ecfdf5', border: '#a7f3d0', name: 'Hijau Zamrud' },
+      { hex: '#0284c7', bg: '#f0f9ff', border: '#bae6fd', name: 'Biru Langit' },
+      { hex: '#4f46e5', bg: '#eef2ff', border: '#c7d2fe', name: 'Indigo' },
+      { hex: '#9333ea', bg: '#faf5ff', border: '#e9d5ff', name: 'Ungu' },
+      { hex: '#db2777', bg: '#fdf2f8', border: '#fbcfe8', name: 'Pink' },
+      { hex: '#475569', bg: '#f8fafc', border: '#e2e8f0', name: 'Abu-Abu' }
+    ];
+
+    let draftSubcategories = [];
+
+    function getColorMeta(hex) {
+      return CATEGORY_COLORS.find(c => c.hex.toLowerCase() === (hex || '').toLowerCase())
+        || CATEGORY_COLORS[0];
+    }
+
+    function initCategoryPickers() {
+      onCatTypeChange(true);
+      renderColorPicker();
+      renderDraftSubcategories();
+      updateCategoryPreview();
+    }
+
+    function onCatTypeChange(keepCurrentIcon = false) {
+      const type = document.getElementById('cat-type').value || 'expense';
+      const icons = CATEGORY_ICONS[type] || CATEGORY_ICONS.expense;
+      const iconInput = document.getElementById('cat-icon');
+
+      if (!keepCurrentIcon || !iconInput.value) {
+        iconInput.value = icons[0];
+      }
+
+      const picker = document.getElementById('cat-icon-picker');
+      if (picker) {
+        picker.innerHTML = icons.map(em => {
+          const active = iconInput.value === em;
+          return `<button type="button" onclick="selectCategoryIcon('${em}')"
+            class="h-8 rounded-lg text-sm flex items-center justify-center border transition ${active ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200' : 'bg-white border-slate-200 hover:bg-slate-100'}">${em}</button>`;
+        }).join('');
+      }
+      updateCategoryPreview();
+    }
+
+    function selectCategoryIcon(emoji) {
+      document.getElementById('cat-icon').value = emoji;
+      onCatTypeChange(true);
+    }
+
+    function renderColorPicker() {
+      const picker = document.getElementById('cat-color-picker');
+      const currentHex = document.getElementById('cat-color').value || '#e11d48';
+      if (!picker) return;
+
+      picker.innerHTML = CATEGORY_COLORS.map(col => {
+        const active = col.hex.toLowerCase() === currentHex.toLowerCase();
+        return `<button type="button" onclick="selectCategoryColor('${col.hex}')" title="${col.name}"
+          class="w-7 h-7 rounded-full border-2 transition ${active ? 'border-slate-900 scale-110 ring-2 ring-slate-300' : 'border-white shadow-xs hover:scale-105'}"
+          style="background-color:${col.hex};"></button>`;
+      }).join('');
+    }
+
+    function selectCategoryColor(hex) {
+      document.getElementById('cat-color').value = hex;
+      renderColorPicker();
+      updateCategoryPreview();
+    }
+
+    function updateCategoryPreview() {
+      const name = (document.getElementById('cat-name').value || '').trim() || 'Pratinjau Kategori';
+      const icon = (document.getElementById('cat-icon').value || '').trim() || '🏷️';
+      const hex = document.getElementById('cat-color').value || '#e11d48';
+      const meta = getColorMeta(hex);
+
+      const preview = document.getElementById('cat-live-preview');
+      if (preview) {
+        preview.style.backgroundColor = meta.bg;
+        preview.style.borderColor = meta.border;
+        preview.style.color = meta.hex;
+      }
+      const pIcon = document.getElementById('cat-preview-icon');
+      const pName = document.getElementById('cat-preview-name');
+      const pColorLabel = document.getElementById('cat-color-label');
+      if (pIcon) pIcon.textContent = icon;
+      if (pName) pName.textContent = name;
+      if (pColorLabel) pColorLabel.textContent = meta.name;
+    }
+
+    function addDraftSubcategory() {
+      const input = document.getElementById('cat-sub-input');
+      const val = (input.value || '').trim();
+      if (!val) return;
+      if (!draftSubcategories.some(s => s.toLowerCase() === val.toLowerCase())) {
+        draftSubcategories.push(val);
+      }
+      input.value = '';
+      renderDraftSubcategories();
+    }
+
+    function removeDraftSubcategory(idx) {
+      draftSubcategories.splice(idx, 1);
+      renderDraftSubcategories();
+    }
+
+    function renderDraftSubcategories() {
+      const box = document.getElementById('cat-draft-subs');
+      if (!box) return;
+      if (draftSubcategories.length === 0) {
+        box.innerHTML = '<span class="text-[11px] text-slate-400">Belum ada sub-kategori ditambahkan.</span>';
+        return;
+      }
+      box.innerHTML = draftSubcategories.map((sub, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-xs font-medium text-slate-700">
+          ${sub}
+          <button type="button" onclick="removeDraftSubcategory(${idx})" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
+        </span>
+      `).join('');
+    }
+
     document.getElementById('category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('cat-name').value.trim();
       const type = document.getElementById('cat-type').value;
+      const icon = (document.getElementById('cat-icon').value || '').trim() || '🏷️';
+      const color = document.getElementById('cat-color').value || '#e11d48';
       if (!name) return;
 
-      const { error } = await sb.from('categories').insert({ space_id: currentSpaceId, name, type });
+      const payload = { space_id: currentSpaceId, name, type, icon, color, parent_id: null };
+      let { data: insertedCat, error } = await sb.from('categories').insert(payload).select().single();
+
+      // Fallback if extra columns haven't been migrated yet
+      if (error && (error.message.includes('icon') || error.message.includes('color') || error.message.includes('parent_id'))) {
+        const resFallback = await sb.from('categories').insert({ space_id: currentSpaceId, name, type }).select().single();
+        insertedCat = resFallback.data;
+        error = resFallback.error;
+      }
+
       if (error) return alert('Gagal menambah kategori: ' + error.message);
+
+      if (insertedCat && draftSubcategories.length > 0) {
+        const subRows = draftSubcategories.map(subName => ({
+          space_id: currentSpaceId,
+          name: subName,
+          type,
+          icon,
+          color,
+          parent_id: insertedCat.id
+        }));
+        const subRes = await sb.from('categories').insert(subRows);
+        if (subRes.error) {
+          alert('Kategori utama tersimpan, namun sub-kategori gagal disimpan (pastikan kolom parent_id sudah ada di Supabase): ' + subRes.error.message);
+        }
+      }
+
+      draftSubcategories = [];
       document.getElementById('cat-name').value = '';
+      document.getElementById('cat-sub-input').value = '';
+      renderDraftSubcategories();
+      updateCategoryPreview();
       await loadSpaceData();
     });
 
-    function renderCategories() {
-      const renderList = (type) => {
-        const list = categories.filter(c => c.type === type);
-        if (list.length === 0) return '<p class="text-xs text-slate-400">Belum ada kategori.</p>';
-        return list.map(c => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 text-sm">
-            <span>${c.name}</span>
-            <button onclick="deleteCategory('${c.id}')" class="text-xs text-rose-500 hover:underline">Hapus</button>
-          </div>
-        `).join('');
+    async function addSubcategoryToParent(parentId) {
+      const parentCat = categories.find(c => c.id === parentId);
+      if (!parentCat) return;
+      const subName = prompt(`Tambah sub-kategori untuk "${parentCat.name}":`);
+      if (!subName || !subName.trim()) return;
+
+      const row = {
+        space_id: currentSpaceId,
+        name: subName.trim(),
+        type: parentCat.type,
+        icon: parentCat.icon || '🏷️',
+        color: parentCat.color || '#e11d48',
+        parent_id: parentCat.id
       };
-      document.getElementById('expense-cat-list').innerHTML = renderList('expense');
-      document.getElementById('income-cat-list').innerHTML = renderList('income');
+
+      const { error } = await sb.from('categories').insert(row);
+      if (error) {
+        return alert('Gagal menambah sub-kategori. Pastikan kolom parent_id sudah dibuat di tabel categories: ' + error.message);
+      }
+      await loadSpaceData();
+    }
+
+    function renderCategories() {
+      initCategoryPickers();
+
+      const renderList = (type, countId) => {
+        const allTypeCats = categories.filter(c => c.type === type);
+        const parents = allTypeCats.filter(c => !c.parent_id);
+        const countEl = document.getElementById(countId);
+        if (countEl) countEl.textContent = String(parents.length);
+
+        if (parents.length === 0) return '<p class="text-xs text-slate-400">Belum ada kategori.</p>';
+
+        return parents.map(c => {
+          const subs = allTypeCats.filter(s => s.parent_id === c.id);
+          const icon = c.icon || '🏷️';
+          const color = c.color || '#e11d48';
+          const meta = getColorMeta(color);
+
+          const subsHtml = subs.length > 0 ? `
+            <div class="mt-2 pl-3 border-l-2 border-slate-200 flex items-center gap-1.5 flex-wrap">
+              ${subs.map(s => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600">
+                  ${s.name}
+                  <button onclick="deleteCategory('${s.id}')" title="Hapus sub-kategori" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+                </span>
+              `).join('')}
+            </div>
+          ` : '';
+
+          return `
+            <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/70 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base shrink-0 border"
+                    style="background-color:${meta.bg}; border-color:${meta.border}; color:${color};">${icon}</span>
+                  <span class="font-semibold text-sm text-slate-800 truncate">${c.name}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="addSubcategoryToParent('${c.id}')" class="text-[11px] font-semibold text-emerald-600 hover:underline">+ Sub</button>
+                  <button onclick="deleteCategory('${c.id}')" class="text-xs text-rose-500 hover:underline">Hapus</button>
+                </div>
+              </div>
+              ${subsHtml}
+            </div>
+          `;
+        }).join('');
+      };
+
+      document.getElementById('expense-cat-list').innerHTML = renderList('expense', 'expense-cat-count');
+      document.getElementById('income-cat-list').innerHTML = renderList('income', 'income-cat-count');
+      updateTxSubcategoryOptions();
+    }
+
+    function updateTxSubcategoryOptions(selectedSubId = '') {
+      const catId = document.getElementById('tx-category')?.value || '';
+      const wrap = document.getElementById('wrap-subcategory');
+      const select = document.getElementById('tx-subcategory');
+      if (!wrap || !select) return;
+
+      const subs = catId ? categories.filter(c => c.parent_id === catId) : [];
+      if (subs.length === 0) {
+        wrap.classList.add('hidden');
+        select.innerHTML = '<option value="">-- Tanpa Sub-Kategori --</option>';
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      select.innerHTML = '<option value="">-- Tanpa Sub-Kategori --</option>' +
+        subs.map(s => `<option value="${s.id}" ${s.id === selectedSubId ? 'selected' : ''}>${s.name}</option>`).join('');
     }
 
     async function deleteCategory(catId) {
