@@ -1036,6 +1036,64 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL EDIT KATEGORI / SUB-KATEGORI ==================== -->
+  <div id="cat-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="edit-cat-modal-title" class="font-bold text-lg text-slate-900">Edit Kategori</h3>
+          <p id="edit-cat-modal-sub" class="text-xs text-slate-500">Perbarui nama, ikon, atau warna identitas</p>
+        </div>
+        <button type="button" onclick="closeEditCatModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <div id="edit-cat-preview" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold">
+        <span id="edit-cat-preview-icon" class="text-base">🏷️</span>
+        <span id="edit-cat-preview-name">Nama Kategori</span>
+      </div>
+
+      <form id="edit-cat-form" onsubmit="submitEditCategory(event)" class="space-y-4">
+        <input type="hidden" id="edit-cat-id" />
+        <input type="hidden" id="edit-cat-is-sub" value="0" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama</label>
+          <input type="text" id="edit-cat-name" required oninput="updateEditCatPreview()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-500" />
+        </div>
+
+        <div id="edit-cat-visual-fields" class="space-y-3">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700">Ikon</label>
+              <input type="text" id="edit-cat-icon" maxlength="4" oninput="renderEditCatPickers()"
+                class="w-14 text-center py-1 px-2 rounded-lg border border-slate-200 bg-white text-sm" />
+            </div>
+            <div id="edit-cat-icon-picker" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-700">Warna</label>
+              <span id="edit-cat-color-label" class="text-[11px] font-medium text-slate-500"></span>
+            </div>
+            <input type="hidden" id="edit-cat-color" />
+            <div id="edit-cat-color-picker" class="flex items-center gap-2 flex-wrap pt-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditCatModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200">
+            Batal
+          </button>
+          <button type="submit" id="edit-cat-submit-btn" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
+            Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== SCRIPT UTAMA ==================== -->
   <script src="js/config.js"></script>
   <script src="js/accounts-detail.js"></script>
@@ -1150,6 +1208,11 @@
       populateDropdowns();
       renderAccounts();
       renderCategories();
+      openEditCategoryModal();
+      renderEditCatPickers();
+      updateEditCatPreview();
+      closeEditCatModal();
+      submitEditCategory();
       renderDashboard();
 
       if (typeof loadDebtsAndSplitData === 'function') await loadDebtsAndSplitData();
@@ -1788,8 +1851,8 @@
             <div class="mt-2 pl-3 border-l-2 border-slate-200 flex items-center gap-1.5 flex-wrap">
               ${subs.map(s => `
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600">
-                  ${s.name}
-                  <button onclick="deleteCategory('${s.id}')" title="Hapus sub-kategori" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
+                  <button type="button" onclick="openEditCategoryModal('${s.id}')" title="Edit sub-kategori" class="hover:text-sky-600 hover:underline text-left">${s.name}</button>
+                  <button type="button" onclick="deleteCategory('${s.id}')" title="Hapus sub-kategori" class="text-slate-400 hover:text-rose-600 font-bold">×</button>
                 </span>
               `).join('')}
             </div>
@@ -1803,9 +1866,10 @@
                     style="background-color:${meta.bg}; border-color:${meta.border}; color:${color};">${icon}</span>
                   <span class="font-semibold text-sm text-slate-800 truncate">${c.name}</span>
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button onclick="addSubcategoryToParent('${c.id}')" class="text-[11px] font-semibold text-emerald-600 hover:underline">+ Sub</button>
-                  <button onclick="deleteCategory('${c.id}')" class="text-xs text-rose-500 hover:underline">Hapus</button>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <button type="button" onclick="addSubcategoryToParent('${c.id}')" class="text-[11px] font-semibold text-emerald-600 hover:underline">+ Sub</button>
+                  <button type="button" onclick="openEditCategoryModal('${c.id}')" class="text-[11px] font-semibold text-sky-600 hover:underline">Edit</button>
+                  <button type="button" onclick="deleteCategory('${c.id}')" class="text-xs text-rose-500 hover:underline">Hapus</button>
                 </div>
               </div>
               ${subsHtml}
@@ -1817,6 +1881,132 @@
       document.getElementById('expense-cat-list').innerHTML = renderList('expense', 'expense-cat-count');
       document.getElementById('income-cat-list').innerHTML = renderList('income', 'income-cat-count');
       updateTxSubcategoryOptions();
+    }
+
+    function openEditCategoryModal(catId) {
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      const isSub = Boolean(cat.parent_id);
+      const parentCat = isSub ? categories.find(p => p.id === cat.parent_id) : null;
+
+      document.getElementById('edit-cat-id').value = cat.id;
+      document.getElementById('edit-cat-is-sub').value = isSub ? '1' : '0';
+      document.getElementById('edit-cat-modal-title').textContent = isSub ? 'Edit Sub-Kategori' : 'Edit Kategori';
+      document.getElementById('edit-cat-modal-sub').textContent = isSub
+        ? `Induk: ${parentCat?.name || 'Kategori Utama'}`
+        : 'Perbarui nama, ikon, atau warna identitas';
+
+      document.getElementById('edit-cat-name').value = cat.name || '';
+      document.getElementById('edit-cat-icon').value = cat.icon || parentCat?.icon || '🏷️';
+      document.getElementById('edit-cat-color').value = cat.color || parentCat?.color || '#e11d48';
+
+      document.getElementById('edit-cat-visual-fields').classList.toggle('hidden', isSub);
+
+      renderEditCatPickers(cat.type || 'expense');
+      updateEditCatPreview();
+      document.getElementById('cat-edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditCatModal() {
+      document.getElementById('cat-edit-modal').classList.add('hidden');
+    }
+
+    function renderEditCatPickers(catType = 'expense') {
+      const icons = CATEGORY_ICONS[catType] || CATEGORY_ICONS.expense;
+      const curIcon = document.getElementById('edit-cat-icon').value;
+      const curColor = document.getElementById('edit-cat-color').value || '#e11d48';
+
+      const iconPicker = document.getElementById('edit-cat-icon-picker');
+      if (iconPicker) {
+        iconPicker.innerHTML = icons.map(em => {
+          const active = curIcon === em;
+          return `<button type="button" onclick="document.getElementById('edit-cat-icon').value='${em}'; renderEditCatPickers('${catType}'); updateEditCatPreview();"
+            class="h-8 rounded-lg text-sm flex items-center justify-center border transition ${active ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-200' : 'bg-white border-slate-200 hover:bg-slate-100'}">${em}</button>`;
+        }).join('');
+      }
+
+      const colorPicker = document.getElementById('edit-cat-color-picker');
+      if (colorPicker) {
+        colorPicker.innerHTML = CATEGORY_COLORS.map(col => {
+          const active = col.hex.toLowerCase() === curColor.toLowerCase();
+          return `<button type="button" onclick="document.getElementById('edit-cat-color').value='${col.hex}'; renderEditCatPickers('${catType}'); updateEditCatPreview();" title="${col.name}"
+            class="w-7 h-7 rounded-full border-2 transition ${active ? 'border-slate-900 scale-110 ring-2 ring-slate-300' : 'border-white shadow-xs hover:scale-105'}"
+            style="background-color:${col.hex};"></button>`;
+        }).join('');
+      }
+
+      updateEditCatPreview();
+    }
+
+    function updateEditCatPreview() {
+      const catId = document.getElementById('edit-cat-id').value;
+      const cat = categories.find(c => c.id === catId);
+      const isSub = document.getElementById('edit-cat-is-sub').value === '1';
+      const parentCat = isSub && cat?.parent_id ? categories.find(p => p.id === cat.parent_id) : null;
+
+      const name = (document.getElementById('edit-cat-name').value || '').trim() || 'Nama Kategori';
+      const icon = isSub
+        ? (parentCat?.icon || cat?.icon || '🏷️')
+        : ((document.getElementById('edit-cat-icon').value || '').trim() || '🏷️');
+      const hex = isSub
+        ? (parentCat?.color || cat?.color || '#e11d48')
+        : (document.getElementById('edit-cat-color').value || '#e11d48');
+      const meta = getColorMeta(hex);
+
+      const box = document.getElementById('edit-cat-preview');
+      if (box) {
+        box.style.backgroundColor = meta.bg;
+        box.style.borderColor = meta.border;
+        box.style.color = meta.hex;
+      }
+      document.getElementById('edit-cat-preview-icon').textContent = icon;
+      document.getElementById('edit-cat-preview-name').textContent = name;
+      const colLabel = document.getElementById('edit-cat-color-label');
+      if (colLabel) colLabel.textContent = meta.name;
+    }
+
+    async function submitEditCategory(e) {
+      e.preventDefault();
+      const catId = document.getElementById('edit-cat-id').value;
+      const isSub = document.getElementById('edit-cat-is-sub').value === '1';
+      const name = document.getElementById('edit-cat-name').value.trim();
+      if (!catId || !name) return;
+
+      const btn = document.getElementById('edit-cat-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      let payload = { name };
+      if (!isSub) {
+        payload.icon = (document.getElementById('edit-cat-icon').value || '').trim() || '🏷️';
+        payload.color = document.getElementById('edit-cat-color').value || '#e11d48';
+      }
+
+      let { error } = await sb.from('categories').update(payload).eq('id', catId);
+
+      // Fallback kalau kolom icon/color belum ada di DB
+      if (error && !isSub && (error.message.includes('icon') || error.message.includes('color'))) {
+        const fallback = await sb.from('categories').update({ name }).eq('id', catId);
+        error = fallback.error;
+      }
+
+      if (!error && !isSub) {
+        // Samakan ikon & warna sub-kategori di bawah kategori induk ini
+        await sb.from('categories')
+          .update({ icon: payload.icon, color: payload.color })
+          .eq('parent_id', catId);
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Simpan Perubahan';
+
+      if (error) {
+        return alert('Gagal mengupdate kategori: ' + error.message);
+      }
+
+      closeEditCatModal();
+      await loadSpaceData();
     }
 
     function updateTxSubcategoryOptions(selectedSubId = '') {
