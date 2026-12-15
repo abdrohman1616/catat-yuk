@@ -71,15 +71,18 @@
           <button onclick="switchTab('akun')" data-nav="akun" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
             <span>💳</span> Akun & Dompet
           </button>
+          <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
+            <span>🚀</span> Hutang & Split Bill
+          </button>
+          <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
+            <span>🧾</span> Tagihan & Cicilan
+          </button>
+          <button onclick="switchTab('budget-aset')" data-nav="budget-aset" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
+            <span>🚀</span> Budget & Kekayaan
+          </button>
           <button onclick="switchTab('kategori')" data-nav="kategori" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
             <span>🏷️</span> Kelola Kategori
           </button>
-          <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
-            <span>🚀</span> Fitur Lanjutan
-          </button>
-          <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
-  <span>🧾</span> Tagihan & Cicilan
-</button>
         </nav>
       </div>
 
@@ -465,17 +468,19 @@
         <span class="text-lg">💳</span> Akun
       </button>
       <button onclick="openTxModal()" class="w-12 h-12 -mt-6 bg-emerald-600 text-white rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center text-2xl font-bold">
-        +
+      </button>
+      <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+        <span class="text-lg">🚀</span> Hutang & Split Bill
+      </button>
+      <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+        <span class="text-lg">🧾</span> Tagihan & Cicilan
+      </button>
+      <button onclick="switchTab('budget-aset')" data-nav="budget-aset" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
+        <span class="text-lg">🧾</span> Budget & Kekayaan
       </button>
       <button onclick="switchTab('kategori')" data-nav="kategori" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
         <span class="text-lg">🏷️</span> Kategori
       </button>
-      <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-        <span class="text-lg">🚀</span> Lainnya
-      </button>
-      <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-  <span class="text-lg">🧾</span> Tagihan
-</button>
     </nav>
   </div>
 
