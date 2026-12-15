@@ -10,8 +10,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="text-slate-800 antialiased pb-24 md:pb-8">
@@ -89,10 +87,9 @@
 
     <!-- KONTEN UTAMA -->
     <div class="flex-1 md:ml-64">
-      <!-- TOP HEADER (MOBILE & DESKTOP) -->
+      <!-- TOP HEADER -->
       <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3">
         <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <!-- Space Switcher -->
           <div class="flex items-center gap-2">
             <span id="space-badge-icon" class="text-lg">🏠</span>
             <select id="space-switcher" onchange="onSpaceChange()"
@@ -127,6 +124,26 @@
             <div class="col-span-2 lg:col-span-1 bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
               <p class="text-xs text-slate-400 font-medium">Total Saldo Likuid (Aktif)</p>
               <p id="stat-balance" class="text-lg sm:text-xl font-bold text-white mt-1">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Rekap per Kategori & Rekap per Akun (Bulan Aktif) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-sm text-slate-800">Rekap Pengeluaran per Kategori</h3>
+                <button onclick="resetTxFilters()" class="text-[11px] text-emerald-600 font-semibold hover:underline">Reset Filter</button>
+              </div>
+              <div id="recap-by-category" class="space-y-1.5 text-xs">
+                <p class="text-slate-400">Belum ada data pengeluaran.</p>
+              </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+              <h3 class="font-bold text-sm text-slate-800">Rekap Saldo & Aktivitas per Akun</h3>
+              <div id="recap-by-account" class="space-y-1.5 text-xs">
+                <p class="text-slate-400">Belum ada akun aktif.</p>
+              </div>
             </div>
           </div>
 
@@ -179,7 +196,6 @@
 
           <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
 
-          <!-- Akun Diarsipkan -->
           <div id="archived-accounts-wrapper" class="hidden pt-4 border-t border-slate-200 space-y-3">
             <h3 class="text-xs font-bold uppercase text-slate-400">Akun Diarsipkan</h3>
             <div id="archived-accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -219,11 +235,11 @@
         <section id="tab-lanjutan" class="tab-section hidden space-y-4">
           <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-2">
             <h2 class="font-bold text-base text-slate-900">Modul Lanjutan (Tahap Berikutnya)</h2>
-            <p class="text-xs text-slate-500">Setelah fitur inti akun, transaksi, dan rekap diuji lancar, kita lanjutkan menyambungkan modul berikut:</p>
+            <p class="text-xs text-slate-500">Siap kita bangun bertahap setelah fitur inti jalan lancar:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <p class="font-bold text-slate-800">1. Detail Kartu, Kantong, Bunga & Admin</p>
-                <p class="text-slate-500 mt-1">Sub-kantong rekening, foto kartu, simulasi bunga & pajak, serta jadwal admin bulanan.</p>
+                <p class="text-slate-500 mt-1">Sub-kantong rekening, foto kartu, bunga & pajak, serta biaya admin bulanan.</p>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
                 <p class="font-bold text-slate-800">2. Buku Hutang Piutang & Split Bills</p>
@@ -264,16 +280,15 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL INPUT TRANSAKSI ==================== -->
+  <!-- ==================== MODAL INPUT / EDIT TRANSAKSI ==================== -->
   <div id="tx-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-6 space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-slate-900">Catat Transaksi</h3>
+        <h3 id="tx-modal-title" class="font-bold text-lg text-slate-900">Catat Transaksi</h3>
         <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
       </div>
 
-      <!-- Quick Text Parser -->
-      <div class="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl space-y-2">
+      <div id="quick-text-box" class="bg-emerald-50/80 border border-emerald-200 p-3 rounded-2xl space-y-2">
         <label class="block text-[11px] font-bold uppercase text-emerald-800">Isi Cepat (Ketik Kalimat)</label>
         <div class="flex gap-2">
           <input type="text" id="quick-text-input" placeholder="Contoh: beli kopi 30 ribu pakai mandiri"
@@ -284,7 +299,6 @@
         </div>
       </div>
 
-      <!-- Tab Tipe Transaksi -->
       <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
         <button type="button" onclick="setTxType('expense')" id="btn-tx-expense" class="py-2 rounded-lg bg-white text-rose-600 shadow-xs">Pengeluaran</button>
         <button type="button" onclick="setTxType('income')" id="btn-tx-income" class="py-2 rounded-lg text-slate-600">Pemasukan</button>
@@ -292,6 +306,7 @@
       </div>
 
       <form id="tx-form" class="space-y-3.5">
+        <input type="hidden" id="tx-edit-id" value="" />
         <input type="hidden" id="tx-type" value="expense" />
 
         <div>
@@ -423,7 +438,6 @@
 
   <!-- ==================== SCRIPT APLIKASI ==================== -->
   <script>
-    // Konfigurasi Supabase Project Anda
     const SUPABASE_URL = 'https://ndgywxiwgqgbesleyutt.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_NeOge2A7y2FNTrBGR9Jftg_IqmqGwRp';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -438,7 +452,6 @@
 
     const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
-    // Inisialisasi saat halaman dibuka
     window.addEventListener('DOMContentLoaded', async () => {
       const now = new Date();
       document.getElementById('filter-month').value = now.toISOString().slice(0, 7);
@@ -451,7 +464,6 @@
       }
     });
 
-    // Handle Login
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('login-btn');
@@ -484,12 +496,10 @@
       document.getElementById('login-screen').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
 
-      // Muat profil user
       const { data: profiles } = await sb.from('profiles').select('*');
       (profiles || []).forEach(p => profilesMap[p.id] = p.full_name);
       document.getElementById('desktop-user-name').textContent = profilesMap[user.id] || user.email;
 
-      // Muat space yang boleh diakses user
       const { data: spacesData } = await sb.from('spaces').select('*').order('created_at', { ascending: true });
       userSpaces = spacesData || [];
 
@@ -508,7 +518,16 @@
       currentSpaceId = document.getElementById('space-switcher').value;
       const sp = userSpaces.find(s => s.id === currentSpaceId);
       document.getElementById('space-badge-icon').textContent = sp?.space_type === 'shared' ? '🏠' : '🔐';
+      resetTxFilters();
       await loadSpaceData();
+    }
+
+    function resetTxFilters() {
+      document.getElementById('search-tx').value = '';
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-account').value = 'all';
+      document.getElementById('filter-category').value = 'all';
+      renderTransactions();
     }
 
     async function loadSpaceData() {
@@ -568,6 +587,58 @@
       document.getElementById('stat-expense').textContent = formatRp(totalExpense);
       document.getElementById('stat-balance').textContent = formatRp(totalLiquid);
 
+      renderRecaps(monthlyTx);
+      renderTransactions();
+    }
+
+    function renderRecaps(monthlyTx) {
+      // Rekap per kategori (pengeluaran bulan ini)
+      const catTotals = {};
+      monthlyTx.filter(t => t.type === 'expense').forEach(t => {
+        const key = t.category_id || 'uncategorized';
+        catTotals[key] = (catTotals[key] || 0) + Number(t.amount) + Number(t.admin_fee || 0);
+      });
+
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const catEl = document.getElementById('recap-by-category');
+      if (catEntries.length === 0) {
+        catEl.innerHTML = '<p class="text-slate-400">Belum ada pengeluaran di bulan ini.</p>';
+      } else {
+        catEl.innerHTML = catEntries.map(([catId, val]) => {
+          const catName = catId === 'uncategorized' ? 'Tanpa Kategori' : (categories.find(c => c.id === catId)?.name || 'Kategori');
+          return `
+            <button onclick="quickFilterCategory('${catId === 'uncategorized' ? '' : catId}')"
+              class="w-full flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-left">
+              <span class="font-medium text-slate-700">${catName}</span>
+              <span class="font-bold text-rose-600">${formatRp(val)}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Rekap saldo per akun aktif
+      const activeAcc = accounts.filter(a => !a.is_archived);
+      const accEl = document.getElementById('recap-by-account');
+      if (activeAcc.length === 0) {
+        accEl.innerHTML = '<p class="text-slate-400">Belum ada akun aktif.</p>';
+      } else {
+        accEl.innerHTML = activeAcc.map(a => `
+          <button onclick="quickFilterAccount('${a.id}')"
+            class="w-full flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-left">
+            <span class="font-medium text-slate-700">${a.name} <span class="text-[10px] text-slate-400 uppercase">(${a.account_type})</span></span>
+            <span class="font-bold text-slate-900">${formatRp(a.account_mode === 'debit' ? a.current_balance : a.credit_limit)}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function quickFilterCategory(catId) {
+      document.getElementById('filter-category').value = catId || 'all';
+      renderTransactions();
+    }
+
+    function quickFilterAccount(accId) {
+      document.getElementById('filter-account').value = accId;
       renderTransactions();
     }
 
@@ -635,21 +706,70 @@
             </div>
             <div class="text-right shrink-0">
               <p class="font-bold text-sm ${amountClass}">${prefix}${formatRp(t.amount)}</p>
-              <button onclick="deleteTransaction('${t.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 mt-1">Hapus</button>
+              <div class="flex items-center justify-end gap-2 mt-1">
+                <button onclick="openEditTxModal('${t.id}')" class="text-[11px] text-sky-600 hover:underline font-medium">Edit</button>
+                <button onclick="deleteTransaction('${t.id}')" class="text-[11px] text-slate-400 hover:text-rose-600">Hapus</button>
+              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // Modal Transaksi
+    // Helper mutasi saldo akun
+    async function applyBalanceDelta(tx, sign) {
+      // sign = +1 untuk menerapkan transaksi, -1 untuk membatalkan efek transaksi lama
+      const amt = Number(tx.amount);
+      const fee = tx.type === 'income' ? 0 : Number(tx.admin_fee || 0);
+
+      const srcAcc = accounts.find(a => a.id === tx.account_id);
+      if (srcAcc) {
+        const rawDelta = tx.type === 'income' ? amt : -(amt + fee);
+        await sb.from('accounts').update({
+          current_balance: Number(srcAcc.current_balance) + (rawDelta * sign)
+        }).eq('id', srcAcc.id);
+      }
+
+      if (tx.type === 'transfer' && tx.to_account_id) {
+        const dstAcc = accounts.find(a => a.id === tx.to_account_id);
+        if (dstAcc) {
+          await sb.from('accounts').update({
+            current_balance: Number(dstAcc.current_balance) + (amt * sign)
+          }).eq('id', dstAcc.id);
+        }
+      }
+    }
+
     function openTxModal() {
       const now = new Date();
+      document.getElementById('tx-edit-id').value = '';
+      document.getElementById('tx-modal-title').textContent = 'Catat Transaksi';
+      document.getElementById('quick-text-box').classList.remove('hidden');
+      document.getElementById('tx-form').reset();
       document.getElementById('tx-date').value = now.toISOString().slice(0, 10);
       document.getElementById('tx-time').value = now.toTimeString().slice(0, 5);
       setTxType('expense');
       document.getElementById('tx-modal').classList.remove('hidden');
     }
+
+    function openEditTxModal(txId) {
+      const tx = transactions.find(t => t.id === txId);
+      if (!tx) return;
+      document.getElementById('tx-edit-id').value = tx.id;
+      document.getElementById('tx-modal-title').textContent = 'Sesuaikan Transaksi';
+      document.getElementById('quick-text-box').classList.add('hidden');
+      setTxType(tx.type);
+      document.getElementById('tx-amount').value = tx.amount;
+      document.getElementById('tx-date').value = tx.tx_date;
+      document.getElementById('tx-time').value = (tx.tx_time || '00:00').slice(0, 5);
+      document.getElementById('tx-account').value = tx.account_id;
+      if (tx.to_account_id) document.getElementById('tx-to-account').value = tx.to_account_id;
+      if (tx.category_id) document.getElementById('tx-category').value = tx.category_id;
+      document.getElementById('tx-admin-fee').value = tx.admin_fee || 0;
+      document.getElementById('tx-note').value = tx.note || '';
+      document.getElementById('tx-modal').classList.remove('hidden');
+    }
+
     function closeTxModal() { document.getElementById('tx-modal').classList.add('hidden'); }
 
     function setTxType(type) {
@@ -670,12 +790,10 @@
       updateTxCategoryOptions();
     }
 
-    // Quick Text Parser Sederhana
     function parseQuickText() {
       const raw = document.getElementById('quick-text-input').value.trim().toLowerCase();
       if (!raw) return;
 
-      // Deteksi nominal (misal 30 ribu, 30rb, 1.5 jt, 50000)
       let amount = 0;
       const jtMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta)/);
       const rbMatch = raw.match(/(\d+(?:[.,]\d+)?)\s*(rb|ribu)/);
@@ -687,25 +805,22 @@
 
       if (amount > 0) document.getElementById('tx-amount').value = amount;
 
-      // Deteksi tipe
       if (raw.includes('terima') || raw.includes('gaji') || raw.includes('masuk')) setTxType('income');
       else if (raw.includes('transfer') || raw.includes('tf')) setTxType('transfer');
       else setTxType('expense');
 
-      // Cocokkan nama akun
       const matchedAcc = accounts.find(a => !a.is_archived && raw.includes(a.name.toLowerCase()));
       if (matchedAcc) document.getElementById('tx-account').value = matchedAcc.id;
 
-      // Cocokkan kategori
       const matchedCat = categories.find(c => raw.includes(c.name.toLowerCase()));
       if (matchedCat) document.getElementById('tx-category').value = matchedCat.id;
 
       document.getElementById('tx-note').value = document.getElementById('quick-text-input').value.trim();
     }
 
-    // Simpan Transaksi + Update Saldo Akun
     document.getElementById('tx-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const editId = document.getElementById('tx-edit-id').value;
       const type = document.getElementById('tx-type').value;
       const amount = Number(document.getElementById('tx-amount').value);
       const adminFee = type === 'income' ? 0 : Number(document.getElementById('tx-admin-fee').value || 0);
@@ -719,8 +834,7 @@
       if (!accountId) return alert('Buat akun/dompet terlebih dahulu.');
       if (type === 'transfer' && accountId === toAccountId) return alert('Akun tujuan transfer harus berbeda.');
 
-      const { error } = await sb.from('transactions').insert({
-        space_id: currentSpaceId,
+      const payload = {
         type,
         amount,
         admin_fee: adminFee,
@@ -729,23 +843,27 @@
         account_id: accountId,
         to_account_id: toAccountId,
         category_id: categoryId,
-        note,
-        created_by: currentUser.id
-      });
+        note
+      };
 
-      if (error) return alert('Gagal menyimpan transaksi: ' + error.message);
+      if (editId) {
+        const oldTx = transactions.find(t => t.id === editId);
+        if (oldTx) await applyBalanceDelta(oldTx, -1);
+        // Muat ulang saldo terkini sebelum menerapkan transaksi baru
+        const { data: freshAcc } = await sb.from('accounts').select('*').eq('space_id', currentSpaceId);
+        if (freshAcc) accounts = freshAcc;
 
-      // Update saldo akun
-      const srcAcc = accounts.find(a => a.id === accountId);
-      if (srcAcc) {
-        const delta = type === 'income' ? amount : -(amount + adminFee);
-        await sb.from('accounts').update({ current_balance: Number(srcAcc.current_balance) + delta }).eq('id', srcAcc.id);
-      }
-      if (type === 'transfer' && toAccountId) {
-        const dstAcc = accounts.find(a => a.id === toAccountId);
-        if (dstAcc) {
-          await sb.from('accounts').update({ current_balance: Number(dstAcc.current_balance) + amount }).eq('id', dstAcc.id);
-        }
+        const { error } = await sb.from('transactions').update(payload).eq('id', editId);
+        if (error) return alert('Gagal mengupdate transaksi: ' + error.message);
+        await applyBalanceDelta({ ...oldTx, ...payload }, +1);
+      } else {
+        const { error } = await sb.from('transactions').insert({
+          ...payload,
+          space_id: currentSpaceId,
+          created_by: currentUser.id
+        });
+        if (error) return alert('Gagal menyimpan transaksi: ' + error.message);
+        await applyBalanceDelta(payload, +1);
       }
 
       document.getElementById('tx-form').reset();
@@ -762,23 +880,10 @@
       const { error } = await sb.from('transactions').delete().eq('id', txId);
       if (error) return alert('Gagal menghapus: ' + error.message);
 
-      // Kembalikan saldo akun
-      const srcAcc = accounts.find(a => a.id === tx.account_id);
-      if (srcAcc) {
-        const revert = tx.type === 'income' ? -Number(tx.amount) : (Number(tx.amount) + Number(tx.admin_fee || 0));
-        await sb.from('accounts').update({ current_balance: Number(srcAcc.current_balance) + revert }).eq('id', srcAcc.id);
-      }
-      if (tx.type === 'transfer' && tx.to_account_id) {
-        const dstAcc = accounts.find(a => a.id === tx.to_account_id);
-        if (dstAcc) {
-          await sb.from('accounts').update({ current_balance: Number(dstAcc.current_balance) - Number(tx.amount) }).eq('id', dstAcc.id);
-        }
-      }
-
+      await applyBalanceDelta(tx, -1);
       await loadSpaceData();
     }
 
-    // Render & Kelola Akun
     function renderAccounts() {
       const active = accounts.filter(a => !a.is_archived);
       const archived = accounts.filter(a => a.is_archived);
@@ -872,7 +977,6 @@
       await loadSpaceData();
     }
 
-    // Kelola Kategori
     document.getElementById('category-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('cat-name').value.trim();
@@ -906,7 +1010,6 @@
       await loadSpaceData();
     }
 
-    // Navigasi Tab
     function switchTab(tabName) {
       document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
