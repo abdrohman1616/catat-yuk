@@ -645,6 +645,7 @@
   <!-- ==================== SCRIPT UTAMA ==================== -->
   <script src="js/config.js"></script>
   <script src="js/accounts-detail.js"></script>
+  <script src="js/debts-split.js"></script>
   <script>
     let currentUser = null;
     let profilesMap = {};
@@ -749,6 +750,7 @@
       renderAccounts();
       renderCategories();
       renderDashboard();
+      if (typeof loadDebtsAndSplitData === 'function') await loadDebtsAndSplitData();
     }
 
     function populateDropdowns() {
