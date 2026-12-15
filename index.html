@@ -72,13 +72,13 @@
             <span>💳</span> Akun & Dompet
           </button>
           <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
-            <span>🚀</span> Hutang & Split Bill
+            <span>🤝</span> Hutang & Split Bill
           </button>
           <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
             <span>🧾</span> Tagihan & Cicilan
           </button>
           <button onclick="switchTab('budget-aset')" data-nav="budget-aset" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
-            <span>🚀</span> Budget & Kekayaan
+            <span>💎</span> Budget & Kekayaan
           </button>
           <button onclick="switchTab('kategori')" data-nav="kategori" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">
             <span>🏷️</span> Kelola Kategori
@@ -103,7 +103,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <input type="month" id="filter-month" onchange="renderDashboard()"
+            <input type="month" id="filter-month" onchange="renderDashboard(); if (typeof renderBudgetsList === 'function') renderBudgetsList();"
               class="bg-slate-100 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-xl outline-none" />
             <button onclick="handleLogout()" class="md:hidden text-xs text-rose-600 font-semibold px-2.5 py-2 rounded-xl bg-rose-50">
               Keluar
@@ -232,8 +232,8 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 4: ROADMAP FITUR LANJUTAN ==================== -->
-       <section id="tab-lanjutan" class="tab-section hidden space-y-5">
+        <!-- ==================== TAB 4: HUTANG PIUTANG & SPLIT BILLS ==================== -->
+        <section id="tab-lanjutan" class="tab-section hidden space-y-5">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
               <p class="text-xs text-slate-500 font-medium">Piutang & Split Bill Belum Kembali</p>
@@ -340,121 +340,215 @@
         </section>
 
         <!-- ==================== TAB 5: TAGIHAN, KPR & CICILAN ==================== -->
-     <section id="tab-tagihan" class="tab-section hidden space-y-5">
-       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-           <p class="text-xs text-slate-500 font-medium">Tagihan Rutin Bulanan</p>
-           <p id="stat-monthly-bills" class="text-lg font-bold text-amber-600 mt-1">Rp 0</p>
-         </div>
-         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-           <p class="text-xs text-slate-500 font-medium">Cicilan & KPR / Bulan</p>
-           <p id="stat-monthly-installments" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
-         </div>
-         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-           <p class="text-xs text-slate-500 font-medium">Total Sisa Pokok Pinjaman</p>
-           <p id="stat-remaining-principal" class="text-lg font-bold text-purple-700 mt-1">Rp 0</p>
-         </div>
-       </div>
+        <section id="tab-tagihan" class="tab-section hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Tagihan Rutin Bulanan</p>
+              <p id="stat-monthly-bills" class="text-lg font-bold text-amber-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Cicilan & KPR / Bulan</p>
+              <p id="stat-monthly-installments" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Total Sisa Pokok Pinjaman</p>
+              <p id="stat-remaining-principal" class="text-lg font-bold text-purple-700 mt-1">Rp 0</p>
+            </div>
+          </div>
 
-       <form id="bill-form" onsubmit="submitRecurringBill(event)" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
-         <h2 class="font-bold text-base text-slate-900">Tambah Tagihan Rutin, Cicilan atau KPR</h2>
+          <form id="bill-form" onsubmit="submitRecurringBill(event)" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3.5">
+            <h2 class="font-bold text-base text-slate-900">Tambah Tagihan Rutin, Cicilan atau KPR</h2>
 
-         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis</label>
-             <select id="bill-kind" onchange="toggleBillKindFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-               <option value="bill">Tagihan Rutin</option>
-               <option value="installment">Cicilan</option>
-               <option value="mortgage">KPR</option>
-             </select>
-           </div>
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tagihan / Pinjaman</label>
-             <input type="text" id="bill-title" required placeholder="Contoh: Listrik PLN / KPR Rumah"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-           </div>
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Penyedia / Bank (Opsional)</label>
-             <input type="text" id="bill-provider" placeholder="Contoh: PLN / BTN / Shopee"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-           </div>
-         </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis</label>
+                <select id="bill-kind" onchange="toggleBillKindFields()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="bill">Tagihan Rutin</option>
+                  <option value="installment">Cicilan</option>
+                  <option value="mortgage">KPR</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Tagihan / Pinjaman</label>
+                <input type="text" id="bill-title" required placeholder="Contoh: Listrik PLN / KPR Rumah"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Penyedia / Bank (Opsional)</label>
+                <input type="text" id="bill-provider" placeholder="Contoh: PLN / BTN / Shopee"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
 
-         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-           <div>
-             <label id="bill-amount-label" class="block text-xs font-semibold text-slate-600 mb-1">Nominal Tagihan (Rp)</label>
-             <input type="number" id="bill-amount" required min="1" step="any" placeholder="0"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
-           </div>
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Jatuh Tempo (1-31)</label>
-             <input type="number" id="bill-due-day" required min="1" max="31" placeholder="Contoh: 20"
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-           </div>
-           <div id="bill-frequency-wrap">
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Siklus Tagihan</label>
-             <select id="bill-frequency" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-               <option value="monthly">Bulanan</option>
-               <option value="quarterly">Per 3 Bulan</option>
-               <option value="yearly">Tahunan</option>
-             </select>
-           </div>
-         </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label id="bill-amount-label" class="block text-xs font-semibold text-slate-600 mb-1">Nominal Tagihan (Rp)</label>
+                <input type="number" id="bill-amount" required min="1" step="any" placeholder="0"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Jatuh Tempo (1-31)</label>
+                <input type="number" id="bill-due-day" required min="1" max="31" placeholder="Contoh: 20"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div id="bill-frequency-wrap">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Siklus Tagihan</label>
+                <select id="bill-frequency" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="monthly">Bulanan</option>
+                  <option value="quarterly">Per 3 Bulan</option>
+                  <option value="yearly">Tahunan</option>
+                </select>
+              </div>
+            </div>
 
-         <div id="bill-loan-fields" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-           <div>
-             <label class="font-semibold text-slate-700 block mb-1">Total Tenor (Bulan)</label>
-             <input type="number" id="bill-total-tenor" min="1" placeholder="Misal: 12 / 180"
-               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
-           </div>
-           <div>
-             <label class="font-semibold text-slate-700 block mb-1">Sudah Bayar (X Bulan)</label>
-             <input type="number" id="bill-paid-tenor" min="0" value="0"
-               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
-           </div>
-           <div>
-             <label class="font-semibold text-slate-700 block mb-1">Total Pokok Awal (Rp)</label>
-             <input type="number" id="bill-total-principal" min="0" step="any" placeholder="0"
-               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
-           </div>
-           <div>
-             <label class="font-semibold text-slate-700 block mb-1">Sisa Pokok Saat Ini (Rp)</label>
-             <input type="number" id="bill-remaining-principal" min="0" step="any" placeholder="Otomatis jika kosong"
-               class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
-           </div>
-         </div>
+            <div id="bill-loan-fields" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Total Tenor (Bulan)</label>
+                <input type="number" id="bill-total-tenor" min="1" placeholder="Misal: 12 / 180"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Sudah Bayar (X Bulan)</label>
+                <input type="number" id="bill-paid-tenor" min="0" value="0"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Total Pokok Awal (Rp)</label>
+                <input type="number" id="bill-total-principal" min="0" step="any" placeholder="0"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1">Sisa Pokok Saat Ini (Rp)</label>
+                <input type="number" id="bill-remaining-principal" min="0" step="any" placeholder="Otomatis jika kosong"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+            </div>
 
-         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Pembayaran (Potong Saldo Saat Bayar)</label>
-             <select id="bill-account-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
-           </div>
-           <div>
-             <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
-             <input type="text" id="bill-notes" placeholder="Opsional..."
-               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-           </div>
-         </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Pembayaran (Potong Saldo Saat Bayar)</label>
+                <select id="bill-account-id" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+                <input type="text" id="bill-notes" placeholder="Opsional..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
 
-         <button type="submit" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">
-           Simpan Tagihan / Cicilan
-         </button>
-       </form>
+            <button type="submit" class="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">
+              Simpan Tagihan / Cicilan
+            </button>
+          </form>
 
-       <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-         <div class="flex flex-wrap items-center justify-between gap-2">
-           <h3 class="font-bold text-base text-slate-900">Daftar Tagihan, Cicilan & KPR</h3>
-           <div class="flex items-center gap-1.5 flex-wrap">
-             <button onclick="setBillFilter('all')" id="bill-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Semua</button>
-             <button onclick="setBillFilter('bill')" id="bill-filter-bill" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Tagihan</button>
-             <button onclick="setBillFilter('installment')" id="bill-filter-installment" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Cicilan</button>
-             <button onclick="setBillFilter('mortgage')" id="bill-filter-mortgage" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">KPR</button>
-           </div>
-         </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base text-slate-900">Daftar Tagihan, Cicilan & KPR</h3>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="setBillFilter('all')" id="bill-filter-all" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white">Semua</button>
+                <button onclick="setBillFilter('bill')" id="bill-filter-bill" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Tagihan</button>
+                <button onclick="setBillFilter('installment')" id="bill-filter-installment" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Cicilan</button>
+                <button onclick="setBillFilter('mortgage')" id="bill-filter-mortgage" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">KPR</button>
+              </div>
+            </div>
 
-         <div id="bills-list" class="space-y-3"></div>
-       </div>
-     </section>
+            <div id="bills-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: BUDGET, ASET, WISHLIST & KEKAYAAN BERSIH ==================== -->
+        <section id="tab-budget-aset" class="tab-section hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm">
+              <p class="text-xs text-slate-400 font-medium">Kekayaan Bersih (Net Worth)</p>
+              <p id="stat-net-worth" class="text-lg font-bold text-emerald-400 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Total Aset (Kas + Aset + Piutang)</p>
+              <p id="stat-total-assets" class="text-lg font-bold text-slate-900 mt-1">Rp 0</p>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <p class="text-xs text-slate-500 font-medium">Total Kewajiban (Hutang + Sisa Pokok)</p>
+              <p id="stat-total-liabilities" class="text-lg font-bold text-rose-600 mt-1">Rp 0</p>
+            </div>
+          </div>
+
+          <!-- BUDGET BULANAN -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="font-bold text-base text-slate-900">Budget Bulanan</h2>
+            <form id="budget-form" onsubmit="submitBudget(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" id="budget-title" required placeholder="Nama budget (misal: Makan Harian)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <select id="budget-category-id" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+              <input type="number" id="budget-limit" required min="1" step="any" placeholder="Batas / bulan (Rp)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              <button type="submit" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl">
+                + Tambah Budget
+              </button>
+            </form>
+            <input type="text" id="budget-notes" placeholder="Catatan budget (opsional)..."
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            <div id="budgets-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- ASET NON-KAS -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="font-bold text-base text-slate-900">Aset & Kekayaan Non-Kas</h2>
+            <form id="asset-form" onsubmit="submitAsset(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="asset-type" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="gold_investment">Emas & Investasi</option>
+                <option value="property">Properti</option>
+                <option value="vehicle">Kendaraan</option>
+                <option value="other">Aset Lainnya</option>
+              </select>
+              <input type="text" id="asset-name" required placeholder="Nama aset (misal: Emas Antam 10g)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="number" id="asset-value" required min="0" step="any" placeholder="Nilai estimasi (Rp)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              <button type="submit" class="py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl">
+                + Tambah Aset
+              </button>
+            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="number" id="asset-cost" min="0" step="any" placeholder="Harga beli awal (opsional, Rp)"
+                class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+              <input type="text" id="asset-notes" placeholder="Catatan aset (opsional)..."
+                class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div id="assets-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- WISHLIST -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h2 class="font-bold text-base text-slate-900">Wishlist / Target Dana</h2>
+            <form id="wish-form" onsubmit="submitWishlist(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <input type="text" id="wish-title" required placeholder="Target (misal: Laptop / Liburan)"
+                class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <input type="number" id="wish-target" required min="1" step="any" placeholder="Target (Rp)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold" />
+              <input type="number" id="wish-saved" min="0" step="any" value="0" placeholder="Terkumpul (Rp)"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              <button type="submit" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl">
+                + Wishlist
+              </button>
+            </form>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="text-slate-500 block mb-1">Tanggal Target (Opsional)</label>
+                <input type="date" id="wish-date" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white" />
+              </div>
+              <div>
+                <label class="text-slate-500 block mb-1">Prioritas</label>
+                <select id="wish-priority" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">
+                  <option value="medium">Sedang</option>
+                  <option value="high">Tinggi</option>
+                  <option value="low">Rendah</option>
+                </select>
+              </div>
+            </div>
+            <div id="wishlists-list" class="space-y-2.5"></div>
+          </div>
+        </section>
 
       </main>
     </div>
@@ -468,18 +562,13 @@
         <span class="text-lg">💳</span> Akun
       </button>
       <button onclick="openTxModal()" class="w-12 h-12 -mt-6 bg-emerald-600 text-white rounded-2xl shadow-lg shadow-emerald-600/30 flex items-center justify-center text-2xl font-bold">
-      </button>
-      <button onclick="switchTab('lanjutan')" data-nav="lanjutan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-        <span class="text-lg">🚀</span> Hutang & Split Bill
+        +
       </button>
       <button onclick="switchTab('tagihan')" data-nav="tagihan" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-        <span class="text-lg">🧾</span> Tagihan & Cicilan
+        <span class="text-lg">🧾</span> Tagihan
       </button>
       <button onclick="switchTab('budget-aset')" data-nav="budget-aset" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-        <span class="text-lg">🧾</span> Budget & Kekayaan
-      </button>
-      <button onclick="switchTab('kategori')" data-nav="kategori" class="nav-btn flex flex-col items-center text-[11px] font-medium text-slate-500">
-        <span class="text-lg">🏷️</span> Kategori
+        <span class="text-lg">💎</span> Budget
       </button>
     </nav>
   </div>
@@ -770,10 +859,91 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL BAYAR / PELUNASAN HUTANG & PIUTANG ==================== -->
+  <div id="debt-payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Catat Pembayaran / Pelunasan</h3>
+        <button onclick="closeDebtPaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p id="pay-debt-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70"></p>
+
+      <form onsubmit="submitDebtPayment(event)" class="space-y-3.5">
+        <input type="hidden" id="pay-debt-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Bayar (Rp)</label>
+          <input type="number" id="pay-debt-amount" required min="1" step="any"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Bayar</label>
+          <input type="date" id="pay-debt-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Kas / Bank (Opsional)</label>
+          <select id="pay-debt-account-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+          <input type="text" id="pay-debt-notes" placeholder="Misal: Cicilan ke-1 / Lunas transfer"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">
+          Simpan Pembayaran
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BAYAR TAGIHAN, CICILAN & KPR ==================== -->
+  <div id="bill-payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-slate-900">Catat Pembayaran Tagihan / Cicilan</h3>
+        <button onclick="closeBillPaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p id="pay-bill-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70"></p>
+
+      <form onsubmit="submitBillPayment(event)" class="space-y-3.5">
+        <input type="hidden" id="pay-bill-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Bayar (Rp)</label>
+          <input type="number" id="pay-bill-amount" required min="1" step="any"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Bayar</label>
+            <input type="date" id="pay-bill-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cicilan Ke- (Opsional)</label>
+            <input type="number" id="pay-bill-tenor" min="1" placeholder="Misal: 3"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Kas / Bank</label>
+          <select id="pay-bill-account-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+          <input type="text" id="pay-bill-notes" placeholder="Misal: Auto debit / Bayar penuh"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">
+          Simpan Pembayaran
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== SCRIPT UTAMA ==================== -->
   <script src="js/config.js"></script>
   <script src="js/accounts-detail.js"></script>
   <script src="js/debts-split.js"></script>
+  <script src="js/bills-installments.js"></script>
+  <script src="js/budget-assets.js"></script>
   <script>
     let currentUser = null;
     let profilesMap = {};
@@ -841,6 +1011,8 @@
 
       if (userSpaces.length > 0) {
         currentSpaceId = userSpaces[0].id;
+        const sp = userSpaces.find(s => s.id === currentSpaceId);
+        document.getElementById('space-badge-icon').textContent = sp?.space_type === 'shared' ? '🏠' : '🔐';
         await loadSpaceData();
       }
     }
@@ -878,7 +1050,10 @@
       renderAccounts();
       renderCategories();
       renderDashboard();
+
       if (typeof loadDebtsAndSplitData === 'function') await loadDebtsAndSplitData();
+      if (typeof loadBillsAndInstallmentsData === 'function') await loadBillsAndInstallmentsData();
+      if (typeof loadBudgetAndAssetsData === 'function') await loadBudgetAndAssetsData();
     }
 
     function populateDropdowns() {
@@ -1346,72 +1521,5 @@
       });
     }
   </script>
-  <!-- ==================== MODAL BAYAR / PELUNASAN HUTANG & PIUTANG ==================== -->
-  <div id="debt-payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-slate-900">Catat Pembayaran / Pelunasan</h3>
-        <button onclick="closeDebtPaymentModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
-      </div>
-      <p id="pay-debt-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/70"></p>
-
-      <form onsubmit="submitDebtPayment(event)" class="space-y-3.5">
-        <input type="hidden" id="pay-debt-id" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Bayar (Rp)</label>
-          <input type="number" id="pay-debt-amount" required min="1" step="any"
-            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Bayar</label>
-          <input type="date" id="pay-debt-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Kas / Bank (Opsional)</label>
-          <select id="pay-debt-account-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
-          <input type="text" id="pay-debt-notes" placeholder="Misal: Cicilan ke-1 / Lunas transfer"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">
-          Simpan Pembayaran
-        </button>
-      </form>
-    </div>
-  </div>
-      <form onsubmit="submitBillPayment(event)" class="space-y-3.5">
-    <input type="hidden" id="pay-bill-id" />
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Bayar (Rp)</label>
-      <input type="number" id="pay-bill-amount" required min="1" step="any"
-        class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-base font-bold" />
-    </div>
-    <div class="grid grid-cols-2 gap-3">
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Bayar</label>
-        <input type="date" id="pay-bill-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">Cicilan Ke- (Opsional)</label>
-        <input type="number" id="pay-bill-tenor" min="1" placeholder="Misal: 3"
-          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-      </div>
-    </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Akun Kas / Bank</label>
-      <select id="pay-bill-account-id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"></select>
-    </div>
-    <div>
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
-      <input type="text" id="pay-bill-notes" placeholder="Misal: Auto debit / Bayar penuh"
-        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
-    </div>
-    <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl">
-      Simpan Pembayaran
-    </button>
-  </form>
-</div>
 </body>
 </html>
