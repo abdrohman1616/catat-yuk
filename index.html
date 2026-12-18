@@ -1244,7 +1244,7 @@
       transactions = txRes.data || [];
 
       populateDropdowns();
-      renderAccounts();
+      ();
       renderCategories();
       openEditCategoryModal();
       renderEditCatPickers();
@@ -1592,6 +1592,15 @@
     function renderAccounts() {
       const active = accounts.filter(a => !a.is_archived);
       const archived = accounts.filter(a => a.is_archived);
+
+      function escapeAttr(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
       document.getElementById('accounts-grid').innerHTML = active.length === 0
         ? `<div class="col-span-full text-center py-8 text-sm text-slate-400 bg-white rounded-2xl border border-dashed border-slate-200">Belum ada akun. Klik "+ Tambah Akun".</div>`
